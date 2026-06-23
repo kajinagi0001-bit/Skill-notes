@@ -10,13 +10,15 @@
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
+    "article:check": "node scripts/article-check.mjs",
+    "deploy:check": "node scripts/deploy-check.mjs",
     "lint": "eslint . && markdownlint-cli2 \"**/*.{md,mdx}\" \"#node_modules\" \"#dist\" \"#.tools\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "astro check",
     "check:links": "node scripts/check-links.mjs",
     "test": "vitest run",
-    "validate": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build && npm run check:links"
+    "validate": "node scripts/validate.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "4.0.18",

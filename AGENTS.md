@@ -11,8 +11,8 @@
 3. `.github/ARTICLE_TEMPLATE.md`と既存記事を参考に記事を作成する
 4. `src/content/articles/{slug}/index.md`へ配置する
 5. Frontmatterの`draft`を`false`にして公開対象にする
-6. `npm run format`を実行する
-7. `npm run validate`を実行する
+6. `npm.cmd run article:check -- {slug}`を実行し、記事だけを整形して完全検証する
+7. 検証結果が成功したことを確認する
 8. 記事作成に必要なファイルだけをコミットする
 9. 現在の公開ブランチを`origin`へpushする
 10. GitHub Actionsの`Deploy to GitHub Pages`が成功するまで確認する
@@ -20,6 +20,46 @@
 12. 最終回答で記事URLを伝える
 
 ユーザーへ、手動での`git add`、`git commit`、`git push`を依頼しないでください。必要な認証や実行許可を取得できる場合は、Codex自身が完了させてください。
+
+## 省トークンの最短手順
+
+記事公開では、原則として次の順序とコマンドを使ってください。個別コマンドを何度も試したり、長いファイルやAPIレスポンスを全文表示したりしないでください。
+
+1. 最初の1回で状態、ブランチ、依存関係を確認する
+
+   ```powershell
+   git status --short --branch
+   git branch --show-current
+   Test-Path node_modules/.bin/prettier.cmd
+   ```
+
+2. 外部Markdownは必ずUTF-8として読み、タイトルまたは特徴的な一文を`rg`で検索して重複を先に判定する
+
+   ```powershell
+   Get-Content -Raw -Encoding utf8 "C:\path\to\source.md"
+   rg -n "記事タイトル|特徴的な一文" src/content/articles
+   ```
+
+3. 依存関係がない場合だけ、PowerShellでは`npm`ではなく`npm.cmd`を使う
+
+   ```powershell
+   npm.cmd ci --cache "$env:TEMP\npm-cache"
+   ```
+
+4. 記事編集後は次の1コマンドで記事単体のPrettier整形と全検証を行う
+
+   ```powershell
+   npm.cmd run article:check -- {slug}
+   ```
+
+5. 記事に必要なパスだけを明示してstage、commit、pushする
+6. push後は次の1コマンドで対象commitのDeploy完了と公開ページのHTTP 200・記事タイトルを確認する
+
+   ```powershell
+   npm.cmd run deploy:check -- --slug {slug}
+   ```
+
+Windows上でAstro/esbuildがサンドボックスのアクセス拒否を返した場合は、別の回避策を連続して試さず、同じ検証コマンドを昇格権限で1回だけ再実行してください。`npm run format`はリポジトリ全体を変更するため、記事公開だけの作業では使わないでください。
 
 ## 公開URL
 
